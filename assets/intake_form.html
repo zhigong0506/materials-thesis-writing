@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>材料学论文写作 Intake 表单</title>
+<style>
+:root{--blue:#1f4e79;--blue-soft:#eaf1f8;--ink:#262626;--line:#d6dfe8;--red:#b3261e;--bg:#f7f9fc;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Microsoft YaHei","Segoe UI",sans-serif}
+header{background:var(--blue);color:#fff;padding:18px 28px}
+header h1{margin:0;font-size:18px;font-weight:600}
+header p{margin:4px 0 0;font-size:12px;opacity:.9}
+main{max-width:900px;margin:20px auto;padding:0 16px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:16px;padding:16px 20px}
+h2{margin:0 0 4px;font-size:15px;color:var(--blue);border-bottom:2px solid var(--blue-soft);padding-bottom:8px}
+.note{margin:0 0 12px;font-size:12px;color:#666}
+label{display:block;margin:12px 0 4px;font-weight:600;font-size:13px}
+label .req{color:var(--red);margin-left:4px}
+label .hint{font-weight:400;color:#777;font-size:12px;margin-left:6px}
+input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;color:var(--ink);background:#fff}
+textarea{min-height:70px;resize:vertical}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+button{border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:6px;padding:8px 16px;font:inherit;cursor:pointer}
+button.secondary{background:#fff;color:var(--blue)}
+button.danger{background:#fff;color:var(--red);border-color:var(--red)}
+#status{font-size:12px;color:#555}
+details summary{cursor:pointer;font-weight:600;color:var(--blue);margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>材料学论文写作 Intake 表单</h1>
+  <p>离线使用，自动保存到本机浏览器；填写越完整，正文中的 [TODO] 越少。导出 JSON 后连同研究要点一起交给 AI。</p>
+</header>
+<main>
+<section>
+  <h2>必需字段 <span style="color:var(--red)">· 6 项</span></h2>
+  <p class="note">缺失时 AI 会先询问，不会代填数值或引文。</p>
+  <label>文体与目标<span class="req">*</span><span class="hint">开题报告 / 学位论文整篇 / 单章 / 中文期刊 / 英文 SCI / 返修</span></label>
+  <input type="text" id="task" placeholder="例如：中文硕士学位论文第 3 章；英文 SCI 全文">
+  <label>目标学校模板或期刊<span class="req">*</span></label>
+  <input type="text" id="venue" placeholder="例如：北京科技大学硕士模板；目标期刊 JMA / MSEA / 未定">
+  <label>材料体系与实测成分<span class="req">*</span></label>
+  <input type="text" id="material" placeholder="例如：WE43 基 + Ca/Zn，实测 wt.% 与杂质上限">
+  <label>材料状态与完整热史<span class="req">*</span></label>
+  <textarea id="state_history" placeholder="铸态 → 固溶 → 时效 → 200/250/300 °C 热暴露，温度与时间矩阵"></textarea>
+  <label>一句话核心主张<span class="req">*</span></label>
+  <textarea id="claim" placeholder="在何条件下，何种因素通过何种机制导致何种可测结果"></textarea>
+  <label>证据状态<span class="req">*</span><span class="hint">已完成 / 部分 / 仅计划，并列出图、表、样本量与重复数</span></label>
+  <textarea id="evidence_status"></textarea>
+</section>
+<section>
+  <h2>推荐字段 · 8 项</h2>
+  <p class="note">决定论证是否成立；留空则以 [TODO] 标记。</p>
+  <label>具体缺口及其原因</label><textarea id="gap"></textarea>
+  <label>最接近的 1–2 篇工作与可核验差异</label><textarea id="closest_work"></textarea>
+  <label>关键观察（关于问题本身，不是方法罗列）</label><textarea id="key_observation"></textarea>
+  <label>制备、表征与测试</label><textarea id="methods" placeholder="仪器、关键采集参数、数据处理、统计口径、标准版本"></textarea>
+  <label>1–2 个核心定量结果</label><textarea id="headline_results" placeholder="附数值、单位、条件与离散性"></textarea>
+  <label>竞争机制与区分性观测量</label><textarea id="competing_mechanisms"></textarea>
+  <label>适用范围与边界</label><textarea id="scope_limits" placeholder="成分、温区、时间窗、取样取向、模型假设"></textarea>
+  <label>与上一章/下一章的接口</label><textarea id="chapter_interface"></textarea>
+</section>
+<section>
+  <details>
+    <summary>补充信息（可选）</summary>
+    <label>符号与相名约定</label><textarea id="notation"></textarea>
+    <label>图表清单与信息任务</label><textarea id="figures"></textarea>
+    <label>已核验参考文献（refs.bib 或题录）</label><textarea id="refs_bib"></textarea>
+    <label>学校模板/格式备注</label><textarea id="school_format_notes"></textarea>
+    <label>语言偏好</label><input type="text" id="language_preference" placeholder="中文 / 英文 / 中英对照">
+    <label>基金、致谢与声明</label><textarea id="funding_and_declarations"></textarea>
+    <label>版本与返修记录</label><textarea id="revision_history"></textarea>
+  </details>
+</section>
+<div class="bar">
+  <button id="export">导出 JSON</button>
+  <button id="importBtn" class="secondary">导入 JSON</button>
+  <input type="file" id="importFile" accept=".json" style="display:none">
+  <button id="clear" class="danger">清空</button>
+  <span id="status"></span>
+</div>
+</main>
+<script>
+const KEYS = ["task","venue","material","state_history","claim","evidence_status","gap","closest_work","key_observation","methods","headline_results","competing_mechanisms","scope_limits","chapter_interface","notation","figures","refs_bib","school_format_notes","language_preference","funding_and_declarations","revision_history"];
+const STORE = "materials-thesis-intake-v1";
+const $ = id => document.getElementById(id);
+function setStatus(msg){ $("status").textContent = msg; }
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(STORE) || "{}");
+    KEYS.forEach(k => { if(d[k] !== undefined) $(k).value = d[k]; });
+    if(Object.keys(d).length) setStatus("已恢复上次填写");
+  }catch(e){ setStatus("本地记录读取失败"); }
+}
+function collect(){
+  const d = {schema:"materials-thesis-intake/v1", saved_at:new Date().toISOString()};
+  KEYS.forEach(k => { d[k] = $(k).value.trim(); });
+  return d;
+}
+KEYS.forEach(k => $(k).addEventListener("input", () => {
+  localStorage.setItem(STORE, JSON.stringify(collect()));
+  setStatus("已自动保存");
+}));
+$("export").onclick = () => {
+  const d = collect();
+  const missing = KEYS.slice(0,6).filter(k => !d[k]);
+  if(missing.length) setStatus("必需字段未填完：" + missing.join(", "));
+  const blob = new Blob([JSON.stringify(d,null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "materials-thesis-intake.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setStatus(missing.length ? "已导出 JSON（含未填必需项）" : "已导出 JSON");
+};
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const d = JSON.parse(r.result);
+      KEYS.forEach(k => { if(d[k] !== undefined) $(k).value = d[k]; });
+      localStorage.setItem(STORE, JSON.stringify(collect()));
+      setStatus("导入成功");
+    }catch(err){ setStatus("JSON 解析失败"); }
+  };
+  r.readAsText(f);
+};
+$("clear").onclick = () => {
+  if(!confirm("确认清空所有字段？")) return;
+  KEYS.forEach(k => $(k).value = "");
+  localStorage.removeItem(STORE);
+  setStatus("已清空");
+};
+load();
+</script>
+</body>
+</html>

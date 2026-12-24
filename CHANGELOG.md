@@ -1,0 +1,26 @@
+# Changelog
+
+## v1.1.0 — 2026-12-24 · 首个公开版本
+
+**架构**
+- `SKILL.md` 重写：新增「快速开始」与「设计原则」；搭档技能由硬依赖改为可选适配（`references/companions.md`），未安装时按兜底规则运行。
+- frontmatter 描述改为自包含，移除对外部技能名称的依赖，补全中英文触发场景。
+- `references/chapter-playbooks.md` 新增「返修回复（Response to Reviewers）」与「答辩材料」两张写作卡，补齐 SKILL.md 已列出的文体。
+- `references/self-check.md` 同步脚本能力与搭档兜底路径。
+
+**工具**
+- 新增 `scripts/intake_to_brief.py`：表单 JSON → `brief.md` 骨架，缺失字段写 `[TODO]` 并生成缺失清单。
+- `scripts/check_thesis.py` 升级至 1.1.0：`argparse` 参数（`--json`、`--strict`、`--version`）、重复句检测、Markdown 代码块豁免、套话重叠去重、分级计数摘要；退出码语义不变。
+- 新增 `tests/`：17 项 `unittest` 用例覆盖检测规则、豁免、JSON 输出与退出码。
+
+**文档与示例**
+- 新增 `README.md`、`LICENSE`（MIT）、`CHANGELOG.md`。
+- 新增 `examples/`：`intake.example.json`、`brief.example.md`、`report.example.md`（均标注为虚构格式示例）。
+
+## v1.0.0 — 2026-12-24 · 内部初版
+
+- 建立 20 篇已核验材料学优秀博士论文范文库（`references/corpus.md`，L1–L3 核验层级）。
+- 提出 A/B/C/D 四种结构原型（`references/archetypes.md`）。
+- 建立 E0–E3 + P 证据阶梯与中英措辞阶梯（`references/claim-system.md`）。
+- 提供 21 字段离线 intake 表单与 `check_thesis.py` 初版。
+- 经独立 Agent 三轮复核，关闭全部必须修复项。
