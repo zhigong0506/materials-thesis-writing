@@ -15,11 +15,14 @@ def run(text, *extra, suffix=".md"):
         f.write(text)
         path = f.name
     try:
+        env = os.environ.copy()
+        env["PYTHONIOENCODING"] = "gbk:backslashreplace"
         p = subprocess.run(
             [sys.executable, SCRIPT, path, *extra],
             capture_output=True,
             text=True,
-            encoding="utf-8",
+            encoding="gbk",
+            env=env,
         )
         return p.returncode, p.stdout + p.stderr
     finally:
@@ -50,6 +53,12 @@ class CheckThesisTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("NOTE", out)
         self.assertIn("占位符", out)
+
+    def test_gbk_console_escapes_unencodable_glyphs(self):
+        code, out = run("🧪 样品的尺寸为 [TODO] nm。\n")
+        self.assertEqual(code, 0)
+        self.assertIn("占位符", out)
+        self.assertIn(r"\U0001f9ea", out)
 
     def test_duplicate_caption_is_error(self):
         text = "图 3-1 显微组织\n\n图 3-1 重复题注\n"
@@ -96,11 +105,14 @@ class CheckThesisTest(unittest.TestCase):
         self.assertTrue(data["findings"])
 
     def test_missing_file_returns_2(self):
+        env = os.environ.copy()
+        env["PYTHONIOENCODING"] = "gbk:backslashreplace"
         p = subprocess.run(
             [sys.executable, SCRIPT, os.path.join(ROOT, "no_such_file_xyz.md")],
             capture_output=True,
             text=True,
-            encoding="utf-8",
+            encoding="gbk",
+            env=env,
         )
         self.assertEqual(p.returncode, 2)
 

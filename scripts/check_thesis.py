@@ -18,7 +18,22 @@ import os
 import re
 import sys
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
+
+
+def configure_output():
+    """Keep diagnostics from crashing on legacy Windows code pages.
+
+    Preserve the interpreter-selected encoding where possible, but escape any
+    glyph that the active console code page cannot represent (e.g. Greek β′).
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(errors="backslashreplace")
+            except (OSError, ValueError):
+                pass
+
 
 EXT = (".md", ".tex", ".txt", ".markdown")
 
@@ -260,4 +275,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    configure_output()
     sys.exit(main())

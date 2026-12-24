@@ -87,4 +87,4 @@
 
 ### 使用边界
 
-本库是**章节功能与信息顺序**的证据来源，不是句式模板，也不覆盖材料期刊论文。期刊论文的写法依据见 `archetypes.md` 原型 D 与可选搭档 `magnesium-journal-reviewer`、`scientific-manuscript-editor`；写作规范建议（章节接口、统计与判据、竞争机制）见 `archetypes.md` 与 `claim-system.md`，与上述目录实证分开表述。
+本库是**章节功能与信息顺序**的证据来源，不是句式模板，也不覆盖材料期刊论文。期刊论文写法依据见 `archetypes.md` 原型 D；写作规范建议（章节接口、统计与判据、竞争机制）见 `archetypes.md` 与 `claim-system.md`，与上述目录实证分开表述。可选搭档仅能扩展审稿或语言检查，不构成本库或本技能的写作依据。

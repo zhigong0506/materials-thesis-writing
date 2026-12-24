@@ -182,7 +182,18 @@ def build(data):
     return "\n".join(out).rstrip() + "\n", stats
 
 
+def configure_output():
+    """Keep CLI diagnostics printable on legacy Windows code pages."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(errors="backslashreplace")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv=None):
+    configure_output()
     ap = argparse.ArgumentParser(
         description="把 intake 表单导出的 JSON 转成 brief.md 骨架（缺失字段写 [TODO]，不代填）。"
     )

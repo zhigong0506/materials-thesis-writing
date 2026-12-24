@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.1 — 2026-12-24 · Windows 控制台兼容性与独立性修复
+
+- CLI 输出流启用 `backslashreplace`，在 Windows GBK/CP936 控制台下遇到 β′ 等不可编码字符时转义输出，不再触发 `UnicodeEncodeError`。
+- 单元测试显式覆盖 GBK 输出环境；`intake_to_brief.py` 同步加入控制台编码保护。
+- 清理 `archetypes.md`、`chapter-playbooks.md` 与 `corpus.md` 对外部搭档技能的写作依据硬耦合；主技能内容可独立运行。
+- `examples/intake.example.json` 增加醒目的虚构数据声明。
+
 ## v1.1.0 — 2026-12-24 · 首个公开版本
 
 **架构**
@@ -11,7 +18,7 @@
 **工具**
 - 新增 `scripts/intake_to_brief.py`：表单 JSON → `brief.md` 骨架，缺失字段写 `[TODO]` 并生成缺失清单。
 - `scripts/check_thesis.py` 升级至 1.1.0：`argparse` 参数（`--json`、`--strict`、`--version`）、重复句检测、Markdown 代码块豁免、套话重叠去重、分级计数摘要；退出码语义不变。
-- 新增 `tests/`：17 项 `unittest` 用例覆盖检测规则、豁免、JSON 输出与退出码。
+- 新增 `tests/`：18 项 `unittest` 用例覆盖检测规则、豁免、Windows 控制台编码、JSON 输出与退出码。
 
 **文档与示例**
 - 新增 `README.md`、`LICENSE`（MIT）、`CHANGELOG.md`。

@@ -9,6 +9,7 @@
 [![License](https://img.shields.io/badge/License-MIT-1f4e79.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.8%2B-1f4e79?logo=python&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-2e7d32)
+![Version](https://img.shields.io/badge/version-1.1.1-0f766e)
 ![Corpus](https://img.shields.io/badge/corpus-20%20verified%20dissertations-b3261e)
 ![Format](https://img.shields.io/badge/format-Agent%20Skill%20(SKILL.md)-555)
 
@@ -132,6 +133,8 @@ python3 scripts/intake_to_brief.py intake.json -o brief.md
 
 ### `scripts/check_thesis.py` — 机械自检
 
+脚本对标准输出与标准错误采用不可编码字符转义策略，Windows 默认 GBK 控制台和 UTF-8 终端均可运行，不要求设置 `PYTHONUTF8`。
+
 ```bash
 python3 scripts/check_thesis.py 稿件.md
 python3 scripts/check_thesis.py 稿件目录 --json --strict
@@ -158,7 +161,7 @@ python3 scripts/intake_to_brief.py intake.json -o brief.md
 ### 测试
 
 ```bash
-python3 -m unittest discover -s tests -v   # 17 项单元测试
+python3 -m unittest discover -s tests -v   # 18 项单元测试
 ```
 
 ## 目录结构
