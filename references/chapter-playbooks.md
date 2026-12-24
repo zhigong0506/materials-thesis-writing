@@ -1,6 +1,6 @@
 # 分章节写作卡
 
-每张卡只规定信息顺序与证据要求，不规定套话。与 `scientific-manuscript-editor` 的句子级 playbook 和 `mg-thesis-mentor/references/30-thesis-writing.md` 互补。
+每张卡只规定信息顺序与证据要求，不规定套话。可与可选搭档 `scientific-manuscript-editor` 的句子级 playbook 互补使用；未安装时按本卡片执行。
 
 ## 引言 / 绪论
 

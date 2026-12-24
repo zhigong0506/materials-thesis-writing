@@ -41,7 +41,7 @@
 
 **适用**：英文 SCI（顶刊或常规）、中文核心、开题报告/研究计划。
 
-**依据边界**：`corpus.md` 的 20 篇范文全部为学位论文，本原型的期刊部分不是从学位论文语料外推，而是依据 `magnesium-journal-reviewer/references/journal-criteria.md` 与 `scientific-manuscript-editor` 的章节 playbook 归纳；开题报告部分依据 `mg-thesis-mentor/references/32-thesis-chapter-workflows.md`。
+**依据边界**：`corpus.md` 的 20 篇范文全部为学位论文，本原型的期刊部分不是从学位论文语料外推，而是按材料期刊通行规范与可选搭档 `magnesium-journal-reviewer` 的期刊标准、`scientific-manuscript-editor` 的章节 playbook 归纳；开题报告部分按学位论文开题的通行结构与本技能 `chapter-playbooks.md` 归纳。未安装搭档时按本节要点执行。
 
 **英文 SCI 研究论文**：Title → Abstract（Setting → Gap → Method → 1–2 个核心数字 → 范围）→ Introduction（背景 → 具体缺口及原因 → 本文策略与可检验差异 → 主要结果/贡献）→ Methods/Experimental → Results → Discussion → Conclusion → Figures/Tables/References/Supplementary。顶刊强调首段即设张力与一句话主张；常规期刊更允许按材料体系铺陈，但不得写成背景堆砌。
 

@@ -10,7 +10,7 @@ python3 scripts/check_thesis.py <文件或目录...>
 
 脚本检查：`[TODO]` 与占位符登记、AI 套话、越级措辞、防御性叠加、重复句、图表题注编号顺序与重复、LaTeX 图表标签引用、正文引用与文献表编号一致性、结果与讨论合并提示。`--json` 输出机器可读结果，`--strict` 让 WARN 也返回非零退出码；Markdown 代码块与反引号、中文引号内的反例引用自动豁免。ERROR 必须修；WARN 逐条判断并在 `report.md` 说明。证据标签、术语与单位一致性由下方语义复核完成，脚本不替代人工判断。
 
-需要更强句子级检查时，追加调用 `scientific-manuscript-editor/scripts/manuscript_lint.py`（支持 `--style-audit`、`--double-blind`）。
+需要更强句子级检查且已安装搭档时，追加调用 `scientific-manuscript-editor` 的 `manuscript_lint.py`（支持 `--style-audit`、`--double-blind`）。
 
 ## 2. 语义复核（逐条是/否）
 
