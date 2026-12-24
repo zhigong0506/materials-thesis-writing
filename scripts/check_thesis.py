@@ -7,8 +7,9 @@
     python3 check_thesis.py 稿件.md --strict
 
 检查项:
-    AI 套话、越级措辞、防御性叠加、占位符登记、重复句、图表题注编号顺序与重复、
-    LaTeX 图表标签引用、正文引用与文献表编号一致性、结果与讨论合并提示。
+    AI 套话、悬空归属与模糊表述、越级措辞、防御性叠加、占位符登记、重复句、
+    图表题注编号顺序与重复、LaTeX 图表标签引用、正文引用与文献表编号一致性、
+    结果与讨论合并提示。
 退出码:
     0 无 ERROR；1 存在 ERROR（--strict 时存在 WARN 也返回 1）；2 用法、文件缺失或读取错误。
 """
@@ -18,14 +19,15 @@ import os
 import re
 import sys
 
-__version__ = "1.1.1"
+__version__ = "1.2.0"
 
 
 def configure_output():
     """Keep diagnostics from crashing on legacy Windows code pages.
 
     Preserve the interpreter-selected encoding where possible, but escape any
-    glyph that the active console code page cannot represent (e.g. Greek β′).
+    glyph that the active console code page cannot represent (e.g. Greek or
+    symbol characters outside the console code page).
     """
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -51,7 +53,7 @@ AI_CLICHE = [
 
 OVERCLAIM = [
     (r"显著提高|大幅提升|明显改善|极大提升", "强度形容词，请补数值与条件"),
-    (r"(首次|首创|国际领先|填补空白)", "首创类主张需核验范围与原始来源"),
+    (r"(首次(?!出现)|首创|国际领先|填补空白)", "首创类主张需核验范围与原始来源"),
     (r"\b(prove|proven|state-of-the-art|unprecedented|novel and effective)\b", "英文越级措辞，核对证据等级"),
 ]
 
@@ -59,6 +61,25 @@ DEFENSIVE = [
     (r"(可能|或许|一定程度上).{0,25}(可能|或许|一定程度上)", "连续弱化叠加"),
     (r"(it should be noted that|it is worth noting that)", "防御性套语"),
 ]
+
+# 中文归属与表述规范（对应 references/academic-phrasebank.md）
+# 机械提示：按分句核对，分句内无文献编号、且「观察到」缺少明确主语与条件时给出 WARN。
+VAGUE_ATTRIBUTION = [
+    (
+        re.compile(r"已有研究表明|已有研究显示|已有研究发现|大量研究表明|前人研究表明|相关研究表明"),
+        "归属悬空：请写明作者 + 引文 + 条件 + 数值",
+    ),
+    (
+        re.compile(r"观察到"),
+        "表述不清：请写明观测主体、方法与条件，改用「测得/表明/显示」",
+    ),
+    (
+        re.compile(r"实验证明"),
+        "「证明」逻辑过强：改用「实验结果表明」",
+    ),
+]
+OBS_SUBJECT = re.compile(r"本研究|本文|图\s*\d|表\s*\d|Fig\.|Table|等\[")
+OBS_CONDITION = re.compile(r"在.{1,24}下|条件下|范围内")
 
 PLACEHOLDER = re.compile(r"\[TODO|\bTODO\b|\\todo\{|待补数据|待补图|待核验")
 CAPTION_CN = re.compile(r"^\s*(图|表)\s*(\d+)\s*[-–.]\s*(\d+)")
@@ -69,6 +90,8 @@ CITATION = re.compile(r"\[([0-9,\s\-–]+)\]")
 REFLINE = re.compile(r"^\s*\[([1-9]\d{0,3})\]\s+")
 FENCE = re.compile(r"^\s*(```|~~~)")
 SENT_SPLIT = re.compile(r"[。！？!?；;]+|\n")
+CLAUSE_SPLIT = re.compile(r"[，,；;。！？!?]+")
+URL_HINT = re.compile(r"https?://", re.I)
 MD_NOISE = re.compile(r"[#>*_`|\-\[\]()]+")
 
 
@@ -92,9 +115,10 @@ def parse_citation_group(body):
 
 
 class Report:
-    def __init__(self):
+    def __init__(self, quiet=False):
         self.items = []
         self.counts = {"ERROR": 0, "WARN": 0, "NOTE": 0}
+        self.quiet = quiet
 
     def add(self, level, path, lineno, msg, text=""):
         snip = text.strip().replace("\n", " ")[:100]
@@ -105,6 +129,8 @@ class Report:
 
     def emit_text(self, level, path, lineno, msg, text=""):
         self.add(level, path, lineno, msg, text)
+        if self.quiet:
+            return
         snip = text.strip().replace("\n", " ")[:100]
         print(f"{level} {path}:{lineno}: {msg}" + (f" | {snip}" if snip else ""))
 
@@ -150,8 +176,22 @@ def check_file(path, report):
 
         for raw_s in SENT_SPLIT.split(prose):
             s = re.sub(r"\s+", "", MD_NOISE.sub("", raw_s))
-            if len(s) >= 20 and not s.startswith(("http", "www")):
+            if len(s) >= 20 and not URL_HINT.search(raw_s) and not s.startswith("www"):
                 sentences.setdefault(s, []).append(idx)
+            # 按分句核对归属：跨分句的引用不得豁免本分句的悬空表述
+            for clause in CLAUSE_SPLIT.split(raw_s):
+                if not clause.strip():
+                    continue
+                has_cite = bool(CITATION.search(clause))
+                for pat, msg in VAGUE_ATTRIBUTION:
+                    if not pat.search(clause):
+                        continue
+                    if has_cite:
+                        continue
+                    if pat.pattern == "观察到" and OBS_SUBJECT.search(clause) and OBS_CONDITION.search(clause):
+                        continue
+                    report.emit_text("WARN", path, idx, f"归属/表述：{msg}", line)
+                    break
         labels.update(LATEX_LABEL.findall(line))
         refs.extend((idx, r) for r in LATEX_REF.findall(line))
 
@@ -224,7 +264,7 @@ def iter_files(args, report):
 def main(argv=None):
     ap = argparse.ArgumentParser(
         prog="check_thesis.py",
-        description="材料学论文写作机械自检：AI 套话、越级措辞、占位符、图表编号、引用一致性、重复句。",
+        description="材料学论文写作机械自检：AI 套话、悬空归属、越级措辞、占位符、图表编号、引用一致性、重复句。",
     )
     ap.add_argument("paths", nargs="*", help="待检查的 .md/.tex/.txt 文件或目录")
     ap.add_argument("--json", action="store_true", help="以 JSON 输出结果（便于接入 CI）")
@@ -236,7 +276,7 @@ def main(argv=None):
         ap.print_help()
         return 2
 
-    report = Report()
+    report = Report(quiet=args.json)
     files = list(iter_files(args.paths, report))
     read_err = False
     for p in files:
